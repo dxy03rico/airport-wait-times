@@ -1,0 +1,47 @@
+{
+  "87924606b4131a8a": {
+    "id": "87924606b4131a8a",
+    "email": "test@gmail.com",
+    "name": "Test User",
+    "avatar_url": null,
+    "is_paid": true,
+    "is_early_adopter": true,
+    "created_at": "2026-03-29T17:24:38.536972+00:00",
+    "last_login": "2026-03-29T17:24:38.536982+00:00",
+    "user_number": 1
+  },
+  "c0eb6816abb24cdf": {
+    "id": "c0eb6816abb24cdf",
+    "email": "xiaoyandang2024@gmail.com",
+    "name": "xiaoyan dang",
+    "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocIv9_vnlGy9GwoLOW7-bkhFnGaJR67baR9sAvjt9AepWPn8cw=s120",
+    "is_paid": true,
+    "is_early_adopter": true,
+    "created_at": "2026-03-29T23:20:25.685178+00:00",
+    "last_login": "2026-04-06T04:35:52.266517+00:00",
+    "user_number": 2
+  },
+  "38e837938f405e1c": {
+    "id": "38e837938f405e1c",
+    "email": "dxy03rico@gmail.com",
+    "name": "Dang Xiaoyan",
+    "avatar_url": "https://lh3.googleusercontent.com/a-/ALV-UjV49fCb-S5RMOSupjm0E79mf_O3xrhd2c0eHsYO9Y8IOq8fXjb3V5uPAyTv5SHtmhVue4TOCxJURmWx2tQE75IGv_JE6_nsPObcGkxVoLKu9nqnO76PuPqXc25G8MLSaQq_eIykfr_GdPSimdG9nldoa5_ud-Vn-AYO2pBQ9f7fZ8VC2CjNl1Lu-1c4wiZPzpCe1VSPAdYEffHn7q_7Js0sf65ONhub60SJkERGSsshvOtYQM7CwYW_hPJrG9h0ZMQGjL912HBTITCJ5tZsxjnbUIavq35EUOF9_XzRrTyGLJUiGdGzObFCkhe6aZ4R2W0m3C1UIACSjNab0pb6BZA9uQMFIOpEOt4EeGirJibB0tMU6kL-AuNGzGjN6ssddYYa3OnEOGadlckyrs_NbVMxxEYlAYHgaxLBQNW68yGkLSbB8_1wfA7_BBfFAW9NCklxlA8t8xUFdKs2zWNe_V40RNd0EJ2B043N79G-hUyp1kAWLNnnTYNHu-jD7kPZUfHTk8Clv7AG7s3tZvnauqkJWQNvcGOzeByfHYpwOzVqDii0i6l7mR8yKdr89rf1o0nUQ1qmJBpYR_ea_YVFQD9efh4AqBHUZu-nb485gX28RT2skK9mXXcwVQnE3REXVp5VDGS5J8Mlm4khTfXozgUX7btf7TUrdxc5I1PaApqAng3JXtdjfdelauHMqOmAWn3Z-oVc-kMqPopXfoaFiYI3XK0MS0C9U0FsNAuVKEbApBQI_ZqRJBJRrQWsfk8DpkH_RzBmKTnfUj9z9yciyjKO85pGAcz7ri8g0Ds8ed1hjvTUTumUvz94xpVtVq3NXcev18dCGDVKrlULneSQJBYL9tKx-vFO63w6pNIADOVQC03jQrmXsbA_Q7E6ZaCgMtTsoKCWgxdWeQbMdjNYuwH_saPFn3-HvMopBpQDFmc2giD8m0mf-h7a6vTgjFezzbIdF39tDKw9KP97uliFGTeDrlojmrVpiXKhvtZcr8XUTfrG8TlWocozQ_N5dqCxLL4h-7uJP7-A4135hrJB86-r0SLi8sar3TDf8_SdTTns44fuiKc-xNX9=s120",
+    "is_paid": true,
+    "is_early_adopter": true,
+    "created_at": "2026-03-30T00:02:08.995256+00:00",
+    "last_login": "2026-03-30T00:02:08.995281+00:00",
+    "user_number": 3
+  },
+  "1f88ae3ac3400a4a": {
+    "id": "1f88ae3ac3400a4a",
+    "email": "xiaoyandang2024@gmail.com",
+    "name": "xiaoyan dang",
+    "avatar_url": null,
+    "is_paid": true,
+    "is_early_adopter": true,
+    "created_at": "2026-04-06T04:37:35.171421+00:00",
+    "last_login": "2026-04-06T04:37:50.741720+00:00",
+    "user_number": 4,
+    "auth_provider": "apple"
+  }
+}

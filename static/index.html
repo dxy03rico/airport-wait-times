@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US Airport Security Wait Times | TSA & ICE Status</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #0a0a0f;
+            color: #e4e4e7;
+            min-height: 100vh;
+        }
+
+        .top-banner {
+            background: linear-gradient(90deg, #dc2626, #b91c1c);
+            padding: 10px 20px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        header { text-align: center; padding: 30px 0 20px; }
+        header h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 6px; }
+        header h1 span { color: #f97316; }
+        header p { color: #71717a; font-size: 0.95rem; }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex; gap: 12px; justify-content: center;
+            flex-wrap: wrap; margin: 20px 0;
+        }
+        .stat-card {
+            background: #18181b; border: 1px solid #27272a;
+            border-radius: 12px; padding: 14px 20px;
+            text-align: center; min-width: 120px;
+        }
+        .stat-num { font-size: 1.4rem; font-weight: 700; }
+        .stat-num.red { color: #ef4444; }
+        .stat-num.orange { color: #f97316; }
+        .stat-num.blue { color: #3b82f6; }
+        .stat-num.green { color: #22c55e; }
+        .stat-num.purple { color: #a78bfa; }
+        .stat-label { font-size: 0.72rem; color: #71717a; margin-top: 4px; }
+
+        /* Controls */
+        .controls {
+            display: flex; gap: 12px; margin: 20px 0;
+            flex-wrap: wrap; align-items: center;
+        }
+        .search-box {
+            flex: 1; min-width: 200px; padding: 10px 16px;
+            border-radius: 10px; border: 1px solid #3f3f46;
+            background: #18181b; color: #e4e4e7; font-size: 0.95rem;
+        }
+        .search-box::placeholder { color: #52525b; }
+        .filter-btn {
+            padding: 8px 16px; border-radius: 8px;
+            border: 1px solid #3f3f46; background: #18181b;
+            color: #a1a1aa; cursor: pointer; font-size: 0.85rem;
+        }
+        .filter-btn.active { background: #7c3aed; color: white; border-color: #7c3aed; }
+
+        /* Airport Grid */
+        .airport-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 16px; margin-top: 16px;
+        }
+
+        .airport-card {
+            background: #18181b; border: 1px solid #27272a;
+            border-radius: 14px; padding: 20px;
+            transition: all 0.2s; position: relative; overflow: hidden;
+        }
+        .airport-card:hover { border-color: #3f3f46; transform: translateY(-2px); }
+        .airport-card.ice-present { border-left: 4px solid #ef4444; }
+        .airport-card.has-data { border-left: 4px solid #f97316; }
+
+        .card-top {
+            display: flex; justify-content: space-between;
+            align-items: flex-start; margin-bottom: 10px;
+        }
+        .airport-code { font-size: 1.5rem; font-weight: 800; letter-spacing: 1px; }
+        .airport-name { font-size: 0.85rem; color: #a1a1aa; }
+        .airport-city { font-size: 0.75rem; color: #52525b; }
+
+        .wait-display { text-align: right; }
+        .wait-time { font-size: 1.6rem; font-weight: 700; }
+        .wait-time.severe { color: #ef4444; }
+        .wait-time.high { color: #f97316; }
+        .wait-time.moderate { color: #eab308; }
+        .wait-time.low { color: #22c55e; }
+        .wait-time.unknown { color: #52525b; font-size: 1rem; }
+        .wait-label { font-size: 0.68rem; color: #71717a; }
+
+        /* Busyness Bar */
+        .busyness-row {
+            display: flex; align-items: center; gap: 8px;
+            margin: 10px 0 6px;
+        }
+        .busyness-label { font-size: 0.7rem; color: #71717a; white-space: nowrap; }
+        .busyness-bar-bg {
+            flex: 1; height: 8px; background: #27272a;
+            border-radius: 4px; overflow: hidden;
+        }
+        .busyness-bar-fill {
+            height: 100%; border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+        .busyness-bar-fill.low    { background: #22c55e; }
+        .busyness-bar-fill.mod    { background: #eab308; }
+        .busyness-bar-fill.high   { background: #f97316; }
+        .busyness-bar-fill.severe { background: #ef4444; }
+        .busyness-pct { font-size: 0.75rem; font-weight: 600; min-width: 32px; text-align: right; }
+
+        .peak-label {
+            font-size: 0.7rem; color: #a1a1aa;
+            margin-bottom: 6px; font-style: italic;
+        }
+
+        /* Data source pills */
+        .source-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
+        .src-pill {
+            font-size: 0.62rem; padding: 2px 6px;
+            border-radius: 4px; font-weight: 600;
+        }
+        .src-pill.user   { background: #14532d; color: #86efac; }
+        .src-pill.reddit  { background: #7f1d1d; color: #fca5a5; }
+        .src-pill.model  { background: #1e1b4b; color: #a5b4fc; }
+
+        .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+        .badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+        .badge-ice { background: #450a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+        .badge-alert { background: #451a03; color: #fed7aa; border: 1px solid #7c2d12; }
+        .badge-reports { background: #172554; color: #93c5fd; border: 1px solid #1e3a5f; }
+        .badge-social { background: #431407; color: #fdba74; border: 1px solid #7c2d12; }
+
+        .alert-text { font-size: 0.78rem; color: #fca5a5; margin-top: 8px; line-height: 1.4; }
+
+        /* Busyness factors */
+        .factors {
+            margin-top: 6px; display: flex; flex-direction: column; gap: 2px;
+        }
+        .factor-item {
+            font-size: 0.7rem; color: #a1a1aa;
+            padding-left: 12px; position: relative;
+        }
+        .factor-item::before {
+            content: ''; position: absolute; left: 0; top: 6px;
+            width: 5px; height: 5px; border-radius: 50%;
+            background: #71717a;
+        }
+
+        /* Social media section */
+        .social-section {
+            margin-top: 8px; padding-top: 8px;
+            border-top: 1px solid #27272a;
+        }
+        .social-header {
+            font-size: 0.75rem; font-weight: 600; color: #f97316;
+            margin-bottom: 4px;
+        }
+        .social-post {
+            font-size: 0.72rem; color: #a1a1aa;
+            padding: 4px 8px; margin: 3px 0;
+            background: #1c1c22; border-radius: 6px;
+            line-height: 1.4;
+        }
+        .social-post a { color: #93c5fd; text-decoration: none; }
+        .social-post a:hover { text-decoration: underline; }
+        .social-post .social-meta { color: #52525b; font-size: 0.65rem; }
+
+        /* Report */
+        .report-btn {
+            margin-top: 10px; width: 100%; padding: 8px;
+            border-radius: 8px; border: 1px dashed #3f3f46;
+            background: transparent; color: #71717a;
+            cursor: pointer; font-size: 0.8rem; transition: all 0.2s;
+        }
+        .report-btn:hover { border-color: #7c3aed; color: #a78bfa; }
+        .report-form { margin-top: 10px; display: flex; gap: 8px; align-items: center; }
+        .report-form input {
+            width: 80px; padding: 6px 10px; border-radius: 6px;
+            border: 1px solid #3f3f46; background: #27272a;
+            color: #e4e4e7; font-size: 0.85rem;
+        }
+        .report-form button {
+            padding: 6px 12px; border-radius: 6px; border: none;
+            background: #7c3aed; color: white; cursor: pointer; font-size: 0.8rem;
+        }
+        .report-form span { font-size: 0.75rem; color: #71717a; }
+
+        /* Tips */
+        .tips-section {
+            margin-top: 32px; background: #18181b;
+            border: 1px solid #27272a; border-radius: 14px; padding: 24px;
+        }
+        .tips-section h3 { font-size: 1.1rem; margin-bottom: 12px; color: #f97316; }
+        .tips-list {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 12px;
+        }
+        .tip {
+            font-size: 0.85rem; color: #a1a1aa; line-height: 1.5;
+            padding: 8px 12px; background: #27272a; border-radius: 8px;
+        }
+        .tip strong { color: #e4e4e7; }
+
+        footer { text-align: center; padding: 32px 0; color: #3f3f46; font-size: 0.75rem; }
+        footer a { color: #52525b; }
+
+        .notice-bar {
+            background: #451a03; border: 1px solid #7c2d12;
+            border-radius: 10px; padding: 12px 16px; margin: 16px 0;
+            font-size: 0.85rem; color: #fed7aa; text-align: center;
+        }
+
+        /* Data legend */
+        .data-legend {
+            display: flex; gap: 16px; justify-content: center;
+            flex-wrap: wrap; margin: 8px 0 16px;
+            font-size: 0.75rem; color: #71717a;
+        }
+        .legend-item { display: flex; align-items: center; gap: 4px; }
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .legend-dot.user { background: #22c55e; }
+        .legend-dot.reddit { background: #ef4444; }
+        .legend-dot.model { background: #818cf8; }
+
+        @media (max-width: 640px) {
+            .airport-grid { grid-template-columns: 1fr; }
+            header h1 { font-size: 1.4rem; }
+            .stats-bar { gap: 8px; }
+            .stat-card { min-width: 90px; padding: 10px 14px; }
+            .stat-num { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-banner">
+        ⚠️ Government Shutdown + ICE Deployment — Expect significantly longer security wait times at all US airports
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🛫 US Airport <span>Security Wait Times</span></h1>
+            <p>Real-time crowd-sourced + Reddit + predictive model</p>
+        </header>
+
+        <div id="notice-bar" class="notice-bar"></div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-num red" id="ice-count">14</div>
+                <div class="stat-label">ICE Deployed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num orange" id="report-count">0</div>
+                <div class="stat-label">User Reports</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num purple" id="social-count">0</div>
+                <div class="stat-label">Reddit Posts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="airport-count">40</div>
+                <div class="stat-label">Airports</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num green" id="last-update">--</div>
+                <div class="stat-label">Updated</div>
+            </div>
+        </div>
+
+        <div class="data-legend">
+            <div class="legend-item"><div class="legend-dot user"></div> User reports</div>
+            <div class="legend-item"><div class="legend-dot reddit"></div> Reddit (posts + comments)</div>
+            <div class="legend-item"><div class="legend-dot model"></div> Predictive model</div>
+            <div class="legend-item" style="color:#f97316; font-weight:600;">⏱️ 6-hour freshness rule</div>
+        </div>
+
+        <div class="controls">
+            <input type="text" class="search-box" id="search" placeholder="🔍 Search by airport code or city (e.g. ATL, Chicago)...">
+            <button class="filter-btn active" onclick="setFilter('all')">All</button>
+            <button class="filter-btn" onclick="setFilter('ice')">🚨 ICE Present</button>
+            <button class="filter-btn" onclick="setFilter('reported')">📊 Has Reports</button>
+        </div>
+
+        <div class="airport-grid" id="airport-grid"></div>
+
+        <div class="tips-section">
+            <h3>✈️ Travel Tips During Government Shutdown</h3>
+            <div class="tips-list">
+                <div class="tip"><strong>Arrive 3-4 hours early</strong> for domestic flights, 4-5 hours for international</div>
+                <div class="tip"><strong>TSA PreCheck / CLEAR / Global Entry</strong> lines may be shorter but are NOT guaranteed</div>
+                <div class="tip"><strong>Pack smart</strong> — Remove laptops, liquids, follow 3-1-1 rule to speed up screening</div>
+                <div class="tip"><strong>Check your airline app</strong> for real-time gate and delay information</div>
+                <div class="tip"><strong>Carry valid government-issued ID</strong> — ICE agents may check IDs at some airports</div>
+                <div class="tip"><strong>Weekday mornings (5-8 AM)</strong> and evenings tend to have the longest waits</div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Data from user reports, Reddit posts & predictive model. TSA official API unavailable due to government shutdown.</p>
+            <p>Not affiliated with TSA, DHS, or any government agency. For informational purposes only.</p>
+            <p style="margin-top:8px">Built with ❤️ | <a href="https://www.tsa.gov" target="_blank">TSA.gov</a></p>
+        </footer>
+    </div>
+
+    <script>
+    let airports = [];
+    let currentFilter = 'all';
+
+    async function loadData() {
+        try {
+            const res = await fetch('/api/airports');
+            const data = await res.json();
+            airports = data.airports;
+
+            document.getElementById('notice-bar').textContent = data.notice;
+            document.getElementById('report-count').textContent = data.total_user_reports;
+            document.getElementById('social-count').textContent = data.total_social_reports;
+            document.getElementById('airport-count').textContent = airports.length;
+            document.getElementById('ice-count').textContent = airports.filter(a => a.ice).length;
+
+            const now = new Date();
+            document.getElementById('last-update').textContent =
+                now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+            renderAirports();
+        } catch (e) {
+            console.error('Failed to load data:', e);
+        }
+    }
+
+    function renderAirports() {
+        const search = document.getElementById('search').value.toLowerCase();
+        const grid = document.getElementById('airport-grid');
+
+        let filtered = airports.filter(a => {
+            if (search && !a.code.toLowerCase().includes(search) &&
+                !a.name.toLowerCase().includes(search) &&
+                !a.city.toLowerCase().includes(search)) return false;
+            if (currentFilter === 'ice' && !a.ice) return false;
+            if (currentFilter === 'reported' && !a.user_wait && !a.social_count) return false;
+            return true;
+        });
+
+        // Sort: ICE first, then by combined wait desc
+        filtered.sort((a, b) => {
+            if (a.ice && !b.ice) return -1;
+            if (!a.ice && b.ice) return 1;
+            return (b.combined_wait || 0) - (a.combined_wait || 0);
+        });
+
+        grid.innerHTML = filtered.map(a => {
+            const waitVal = a.combined_wait || a.model_wait;
+            const waitClass = getWaitClass(waitVal);
+            const waitText = waitVal ? `${waitVal} min` : 'No data';
+            const cardClass = a.ice ? 'ice-present' : ((a.user_wait || a.social_count) ? 'has-data' : '');
+
+            // Busyness bar color
+            const barClass = a.busyness_pct >= 80 ? 'severe' :
+                             a.busyness_pct >= 55 ? 'high' :
+                             a.busyness_pct >= 30 ? 'mod' : 'low';
+
+            // Source pills
+            let pills = a.data_sources.map(s => `<span class="src-pill ${s}">${
+                s === 'user' ? '👤 User' : s === 'reddit' ? '📰 Reddit' : '🤖 Model'
+            }</span>`).join('');
+
+            // Social posts section
+            let socialHtml = '';
+            if (a.social_posts && a.social_posts.length > 0) {
+                socialHtml = `<div class="social-section">
+                    <div class="social-header">📰 Reddit (last 6h) — ${a.social_count} report${a.social_count > 1 ? 's' : ''}</div>
+                    ${a.social_posts.map(p => `
+                        <div class="social-post">
+                            <a href="${p.url}" target="_blank">${escHtml(p.title)}</a>
+                            <div class="social-meta">${p.source_type === 'comment' ? '💬 comment' : '📝 post'} · r/${p.subreddit} · ${p.wait} min · ${p.time}</div>
+                        </div>
+                    `).join('')}
+                </div>`;
+            }
+
+            // Factors
+            let factorsHtml = '';
+            if (a.busyness_factors && a.busyness_factors.length) {
+                factorsHtml = `<div class="factors">${
+                    a.busyness_factors.map(f => `<div class="factor-item">${escHtml(f)}</div>`).join('')
+                }</div>`;
+            }
+
+            // Wait label with relative time
+            let waitLabel = '';
+            if (a.user_report_count > 0) {
+                waitLabel = `👤 ${a.user_report_count} report${a.user_report_count > 1 ? 's' : ''} · ${a.user_age_label || ''}`;
+            } else if (a.social_count > 0) {
+                waitLabel = `📰 ${a.social_count} Reddit · ${a.social_posts[0]?.time || ''}`;
+            } else {
+                waitLabel = '🤖 estimated';
+            }
+
+            return `
+            <div class="airport-card ${cardClass}">
+                <div class="card-top">
+                    <div>
+                        <div class="airport-code">${a.code}</div>
+                        <div class="airport-name">${a.name}</div>
+                        <div class="airport-city">${a.city}</div>
+                    </div>
+                    <div class="wait-display">
+                        <div class="wait-time ${waitClass}">${waitText}</div>
+                        <div class="wait-label">${waitLabel}</div>
+                    </div>
+                </div>
+
+                <div class="busyness-row">
+                    <div class="busyness-label">Busyness</div>
+                    <div class="busyness-bar-bg">
+                        <div class="busyness-bar-fill ${barClass}" style="width:${a.busyness_pct}%"></div>
+                    </div>
+                    <div class="busyness-pct">${a.busyness_pct}%</div>
+                </div>
+                <div class="peak-label">${a.peak_label}</div>
+
+                <div class="source-pills">${pills}</div>
+
+                <div class="badges">
+                    ${a.ice ? '<span class="badge badge-ice">🚨 ICE Present</span>' : ''}
+                    ${a.alert ? '<span class="badge badge-alert">⚠️ Alert</span>' : ''}
+                    ${a.user_report_count > 0 ? `<span class="badge badge-reports">📊 ${a.user_report_count} reports</span>` : ''}
+                    ${a.social_count > 0 ? `<span class="badge badge-social">📰 ${a.social_count} Reddit</span>` : ''}
+                </div>
+
+                ${a.alert ? `<div class="alert-text">${a.alert}</div>` : ''}
+                ${factorsHtml}
+                ${socialHtml}
+
+                <button class="report-btn" onclick="toggleReport('${a.code}')">
+                    📝 Report your wait time at ${a.code}
+                </button>
+                <div id="form-${a.code}" style="display:none">
+                    <div class="report-form">
+                        <span>Waited</span>
+                        <input type="number" id="wait-${a.code}" placeholder="min" min="0" max="600">
+                        <span>minutes</span>
+                        <button onclick="submitReport('${a.code}')">Submit</button>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function getWaitClass(minutes) {
+        if (!minutes) return 'unknown';
+        if (minutes >= 90) return 'severe';
+        if (minutes >= 45) return 'high';
+        if (minutes >= 20) return 'moderate';
+        return 'low';
+    }
+
+    function escHtml(s) {
+        const d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+
+    function setFilter(f) {
+        currentFilter = f;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        renderAirports();
+    }
+
+    function toggleReport(code) {
+        const form = document.getElementById(`form-${code}`);
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function submitReport(code) {
+        const input = document.getElementById(`wait-${code}`);
+        const minutes = parseInt(input.value);
+        if (!minutes || minutes < 0 || minutes > 600) {
+            alert('Please enter a valid wait time (0-600 minutes)');
+            return;
+        }
+        try {
+            const res = await fetch('/api/report', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({code, wait_minutes: minutes}),
+            });
+            if (res.ok) {
+                input.value = '';
+                document.getElementById(`form-${code}`).style.display = 'none';
+                loadData();
+            }
+        } catch (e) {
+            alert('Failed to submit report');
+        }
+    }
+
+    // Init
+    document.getElementById('search').addEventListener('input', renderAirports);
+    loadData();
+    setInterval(loadData, 120000);
+    </script>
+</body>
+</html>
