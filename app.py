@@ -349,6 +349,29 @@ async def claim_early_adopter(request: Request):
     return {"status": "ok", "message": "Early adopter access granted!"}
 
 
+@app.delete("/api/user/delete-account")
+async def delete_account(request: Request):
+    """Permanently delete the authenticated user's account and all associated data."""
+    user_id = _verify_token(request)
+    if not user_id:
+        raise HTTPException(401, "Authentication required")
+
+    users = _load_users()
+    if user_id not in users:
+        raise HTTPException(404, "User not found")
+
+    deleted_email = users[user_id].get("email", "unknown")
+    del users[user_id]
+    _save_users(users)
+
+    # Also remove any user reports tied to this user (if we tracked them)
+    global user_reports
+    user_reports = [r for r in user_reports if r.get("user_id") != user_id]
+
+    logger.info(f"Account deleted: user_id={user_id}, email={deleted_email}")
+    return {"status": "ok", "message": "Account permanently deleted"}
+
+
 @app.post("/api/user/verify-purchase")
 async def verify_purchase(request: Request):
     """Verify StoreKit purchase and unlock user."""
